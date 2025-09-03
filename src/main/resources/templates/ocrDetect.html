@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Java OCR App</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 40px;
+            background: #f4f6f9;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .upload-area {
+            text-align: center;
+            margin: 20px 0;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            min-height: 100px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>📄 OCR Text Extractor</h2>
+    <p>Upload an image (JPG, PNG, etc.) to extract text.</p>
+
+    <div class="upload-area">
+        <input type="file" id="imageInput" accept="image/*" />
+        <br/>
+        <button onclick="upload()">🔍 Extract Text</button>
+    </div>
+
+    <div id="result">Extracted text will appear here...</div>
+</div>
+
+<script>
+    async function upload() {
+        const input = document.getElementById("imageInput");
+        const resultDiv = document.getElementById("result");
+
+        if (!input.files || input.files.length === 0) {
+            resultDiv.innerText = "Please select an image file.";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", input.files[0]);
+
+        resultDiv.innerText = "Processing...";
+
+        try {
+            const response = await fetch("/api/ocr/upload", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.error) {
+                resultDiv.innerText = "❌ Error: " + data.error;
+            } else {
+                resultDiv.innerText =
+                    `Name: ${data.name || "-"}\n` +
+                    `Father: ${data.fatherName || "-"}\n` +
+                    `Mother: ${data.motherName || "-"}\n` +
+                    `Date of Birth: ${data.dob || "-"}\n` +
+                    `NID: ${data.nidNumber || "-"}\n\n` +
+                    `--- Raw OCR Text ---\n${data.rawText || ""}`;
+            }
+        } catch (err) {
+            resultDiv.innerText = "🌐 Network error: " + err.message;
+        }
+    }
+</script>
+</body>
+</html>
